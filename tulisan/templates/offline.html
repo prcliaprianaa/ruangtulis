@@ -1,0 +1,33 @@
+{% load static %}
+{% comment %}
+============================================================
+OFFLINE.HTML: halaman yang muncul kalau aplikasi dibuka tanpa internet.
+Sengaja TIDAK memakai extends 'base.html', karena base.html berisi
+nama pengguna dan menu yang bisa berubah. Halaman ini disimpan di cache
+oleh service worker (sw.js), jadi isinya harus umum untuk semua orang.
+============================================================
+{% endcomment %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline | RuangTulis</title>
+    <meta name="theme-color" content="#1e2f52">
+    <link rel="stylesheet" href="{% static 'tulisan/style.css' %}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="wadah navbar-isi">
+            <span class="logo">RuangTulis</span>
+        </div>
+    </header>
+
+    <main class="wadah konten halaman-offline">
+        <h1>Kamu sedang offline</h1>
+        <p class="redup">RuangTulis butuh koneksi internet untuk menampilkan tulisan terbaru. Cek koneksimu, lalu coba lagi.</p>
+        {# location.reload(): memuat ulang halaman yang tadi mau dibuka #}
+        <button type="button" class="btn" onclick="location.reload()">Coba lagi</button>
+    </main>
+</body>
+</html>

@@ -9,6 +9,7 @@
 from django.contrib import admin
 from django.contrib.auth import views as auth_views   # view bawaan Django untuk logout
 from django.urls import path
+from django.views.generic import TemplateView   # view bawaan Django untuk menampilkan satu template saja
 
 from tulisan import views   # semua view yang kita tulis di tulisan/views.py
 
@@ -45,4 +46,17 @@ urlpatterns = [
     path('panel/pengguna/<int:pk>/ubah/', views.ubah_pengguna, name='ubah_pengguna'),
     path('panel/kategori/', views.panel_kategori, name='panel_kategori'),
     path('panel/kategori/<int:pk>/hapus/', views.hapus_kategori, name='hapus_kategori'),
+
+    # ---------------- PWA (supaya aplikasi bisa di-install) ----------------
+    # content_type: memberi tahu browser jenis file yang dikirim
+    # Manifest: nama, ikon, dan warna aplikasi
+    path('manifest.webmanifest',
+         TemplateView.as_view(template_name='manifest.webmanifest', content_type='application/manifest+json'),
+         name='manifest'),
+    # Service worker: harus di alamat paling luar (/sw.js) supaya bisa mengurus seluruh aplikasi
+    path('sw.js',
+         TemplateView.as_view(template_name='sw.js', content_type='application/javascript'),
+         name='service_worker'),
+    # Halaman yang muncul saat tidak ada internet
+    path('offline/', TemplateView.as_view(template_name='offline.html'), name='offline'),
 ]

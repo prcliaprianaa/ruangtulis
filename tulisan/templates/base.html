@@ -21,6 +21,17 @@ lalu mengisi bagian block content.
 
     {# {% static %}: mengambil file dari folder tulisan/static/ #}
     <link rel="stylesheet" href="{% static 'tulisan/style.css' %}">
+
+    {# ===== PWA: supaya RuangTulis bisa di-install di HP dan laptop ===== #}
+    {# Manifest: "kartu identitas" aplikasi (nama, ikon, warna) #}
+    <link rel="manifest" href="{% url 'manifest' %}">
+    {# Warna bilah atas saat aplikasi dibuka, disamakan dengan warna tinta #}
+    <meta name="theme-color" content="#1e2f52">
+    {# Ikon kecil di tab browser #}
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'tulisan/ikon/favicon-32.png' %}">
+    {# Khusus iPhone dan iPad: ikon dan nama di layar utama #}
+    <link rel="apple-touch-icon" href="{% static 'tulisan/ikon/apple-touch-icon.png' %}">
+    <meta name="apple-mobile-web-app-title" content="RuangTulis">
 </head>
 <body>
     {# nama_url: nama URL halaman yang sedang dibuka, untuk menandai menu yang aktif #}
@@ -77,7 +88,71 @@ lalu mengisi bagian block content.
 
     <footer class="footer">
         <div class="wadah">RuangTulis. Setiap tulisan ditinjau moderator sebelum terbit.</div>
+
+        {# Tombol install. Disembunyikan dulu (hidden), baru dimunculkan oleh JavaScript di bawah #}
+        {# kalau browser mendukung install langsung (Chrome, Edge, Android) #}
+        <div class="wadah install-aplikasi" id="install-aplikasi" hidden>
+            <button type="button" class="btn btn-sm" id="tombol-install">Install aplikasi</button>
+        </div>
+
+        {# Petunjuk khusus iPhone dan iPad, karena Safari tidak punya tombol install otomatis #}
+        <div class="wadah install-aplikasi" id="petunjuk-ios" hidden>
+            Install di iPhone: ketuk tombol Bagikan (Share) di Safari, lalu pilih "Tambah ke Layar Utama" (Add to Home Screen).
+        </div>
     </footer>
+
+    <script>
+    // ============================================================
+    // PWA: mendaftarkan service worker dan mengatur tombol install
+    // ============================================================
+
+    // 1. Daftarkan service worker (file sw.js) setelah halaman selesai dimuat.
+    //    'serviceWorker' in navigator: cek dulu browsernya mendukung atau tidak.
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('{% url "service_worker" %}');
+        });
+    }
+
+    // Apakah RuangTulis sedang dibuka sebagai aplikasi yang sudah di-install?
+    // (display-mode: standalone untuk Android dan laptop, navigator.standalone untuk iPhone)
+    var sudahInstall = window.matchMedia('(display-mode: standalone)').matches
+                       || window.navigator.standalone === true;
+
+    // 2. Chrome, Edge, dan Android: browser mengirim sinyal "beforeinstallprompt"
+    //    kalau aplikasi bisa di-install. Sinyal itu disimpan, lalu tombol install dimunculkan.
+    var tawaranInstall = null;
+    var kotakInstall = document.getElementById('install-aplikasi');
+
+    window.addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault();          // tahan tawaran bawaan browser, kita pakai tombol sendiri
+        tawaranInstall = event;          // simpan untuk dipakai saat tombol diklik
+        kotakInstall.hidden = false;     // munculkan tombol
+    });
+
+    // Saat tombol diklik: tampilkan jendela konfirmasi install dari browser
+    document.getElementById('tombol-install').addEventListener('click', function () {
+        if (!tawaranInstall) return;
+        tawaranInstall.prompt();
+        tawaranInstall.userChoice.then(function () {
+            tawaranInstall = null;       // tawaran hanya bisa dipakai sekali
+            kotakInstall.hidden = true;
+        });
+    });
+
+    // Setelah berhasil di-install, sembunyikan tombolnya
+    window.addEventListener('appinstalled', function () {
+        kotakInstall.hidden = true;
+    });
+
+    // 3. iPhone dan iPad: tampilkan petunjuk manual kalau belum di-install.
+    //    Baris kedua untuk iPad versi baru yang mengaku sebagai Mac.
+    var perangkatApple = /iphone|ipad|ipod/i.test(navigator.userAgent)
+                         || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (perangkatApple && !sudahInstall) {
+        document.getElementById('petunjuk-ios').hidden = false;
+    }
+    </script>
 
     {# Tempat JavaScript khusus halaman tertentu #}
     {% block script %}{% endblock %}

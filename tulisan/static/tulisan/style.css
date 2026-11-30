@@ -315,3 +315,11 @@ input:focus, select:focus, textarea:focus { border-color: var(--tinta); outline:
   .tabel td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; color: var(--redup); }
   .tabel .baris-catatan { padding-top: 0; }
 }
+
+/* 14. INSTALL APLIKASI (PWA) */
+/* [hidden]: memastikan elemen yang disembunyikan benar-benar tidak tampil */
+[hidden] { display: none !important; }
+.install-aplikasi { margin-top: 12px; }
+/* Halaman offline: isi di tengah dengan jarak atas yang lega */
+.halaman-offline { text-align: center; padding-top: 80px; }
+.halaman-offline p { max-width: 420px; margin: 8px auto 24px; }

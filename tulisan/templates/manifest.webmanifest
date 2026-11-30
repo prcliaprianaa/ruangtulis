@@ -1,0 +1,47 @@
+{% load static %}{% comment %}
+============================================================
+MANIFEST.WEBMANIFEST: "kartu identitas" aplikasi untuk PWA.
+Browser membaca file ini untuk tahu nama, ikon, dan warna aplikasi
+saat RuangTulis di-install di HP atau laptop.
+Bagian komentar ini tidak ikut terkirim ke browser.
+
+Isi penting:
+- name / short_name   : nama aplikasi (short_name tampil di bawah ikon HP)
+- start_url           : halaman pertama yang dibuka saat ikon diketuk
+- display: standalone : tampil seperti aplikasi biasa, tanpa address bar browser
+- background_color    : warna layar pembuka (splash screen) di Android
+- theme_color         : warna bilah atas aplikasi
+- icons               : ikon aplikasi. "maskable" = versi khusus Android
+                        yang aman dipotong jadi bulat atau bentuk lain
+============================================================
+{% endcomment %}{
+  "name": "RuangTulis",
+  "short_name": "RuangTulis",
+  "description": "Platform publikasi tulisan dengan alur moderasi konten",
+  "lang": "id",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f6f8",
+  "theme_color": "#1e2f52",
+  "icons": [
+    {
+      "src": "{% static 'tulisan/ikon/icon-192.png' %}",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "{% static 'tulisan/ikon/icon-512.png' %}",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "{% static 'tulisan/ikon/icon-maskable-512.png' %}",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
